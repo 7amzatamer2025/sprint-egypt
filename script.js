@@ -221,6 +221,22 @@ window.filterShop = function(catId) {
     renderCatalog(catId);
 };
 
+function extractProductImages(product) {
+    let imagesList = [];
+    if (product.images && Array.isArray(product.images)) {
+        imagesList = product.images.filter(img => img && typeof img === 'string' && img.trim() !== "");
+    }
+    if (imagesList.length === 0) {
+        if (product.img && product.img.trim()) imagesList.push(product.img.trim());
+        if (product.img2 && product.img2.trim()) imagesList.push(product.img2.trim());
+        if (product.img3 && product.img3.trim()) imagesList.push(product.img3.trim());
+    }
+    if (imagesList.length === 0) {
+        imagesList.push('https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500');
+    }
+    return imagesList;
+}
+
 // عرض الكتالوج مع التوافق مع الصور المتعددة والأقسام المتعددة
 function renderCatalog(filter) {
     currentActiveFilter = filter;
@@ -251,20 +267,11 @@ function renderCatalog(filter) {
         const retailPrice = product.oldPrice || product.price || 0;
         const wholesalePrice = product.price || 0;
 
-        // تجميع جميع الصور المتاحة للمنتج
-        let imagesList = [];
-        if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-            imagesList = product.images.filter(Boolean);
-        } else {
-            if(product.img) imagesList.push(product.img);
-            if(product.img2) imagesList.push(product.img2);
-            if(product.img3) imagesList.push(product.img3);
-        }
-        if (imagesList.length === 0) imagesList.push('https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500');
+        const imagesList = extractProductImages(product);
 
         let carouselSlidesHtml = imagesList.map(imgUrl => `
             <div class="card-carousel-slide">
-                <img src="${imgUrl}" alt="${product.title || ''}" loading="lazy">
+                <img src="${imgUrl}" alt="${product.title || ''}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500';">
             </div>
         `).join('');
 
@@ -307,7 +314,8 @@ window.changeCardSlide = function(btnElement, direction) {
     if (currentIndex < 0) currentIndex = totalSlides - 1;
 
     carouselInner.setAttribute('data-index', currentIndex);
-    carouselInner.style.transform = `translateX(${currentIndex * 100}%)`;
+    // التعديل الأساسي: استخدام -100% لتجنب انزلاق الصورة خارج الشاشة
+    carouselInner.style.transform = `translateX(-${currentIndex * 100}%)`;
 };
 
 // فتح نافذة العرض السريع وتجهيز معرض الصور المتقدم
@@ -324,15 +332,7 @@ window.openQuickView = function(productId) {
     document.getElementById("m-fabric-val").innerText = product.fabric || "خامة عالية الجودة";
 
     // تجهيز الصور للسلايدر بداخل المودال
-    modalImages = [];
-    if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-        modalImages = product.images.filter(Boolean);
-    } else {
-        if(product.img) modalImages.push(product.img);
-        if(product.img2) modalImages.push(product.img2);
-        if(product.img3) modalImages.push(product.img3);
-    }
-    if (modalImages.length === 0) modalImages.push('https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500');
+    modalImages = extractProductImages(product);
 
     currentImageIndex = 0;
     renderModalCarousel();
@@ -405,7 +405,7 @@ function renderModalCarousel() {
     // رص الصور داخل السلايدر
     track.innerHTML = modalImages.map(img => `
         <div class="modal-slide">
-            <img src="${img}" alt="صورة المنتج">
+            <img src="${img}" alt="صورة المنتج" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500';">
         </div>
     `).join('');
     
@@ -434,10 +434,8 @@ window.goToCarouselSlide = function(index) {
 function updateCarouselPosition() {
     const track = document.getElementById("modal-carousel-track");
     if (track) {
-        // التحريك وفق اتجاه اللغة (RTL/LTR) لضمان انزلاق الصور في الاتجاه الصحيح
-        const isRtl = document.documentElement.getAttribute("dir") === "rtl";
-        const sign = isRtl ? "" : "-";
-        track.style.transform = `translateX(${sign}${currentImageIndex * 100}%)`;
+        // التحريك الثابت للسلايدر لتجنب مشاكل الـ CSS RTL
+        track.style.transform = `translateX(-${currentImageIndex * 100}%)`;
     }
 
     const dots = document.querySelectorAll("#modal-carousel-dots .carousel-dot");
@@ -506,7 +504,8 @@ function executeAddToCart(product, color, size, mode, quantity) {
     const cartItemId = `${product.id}-${color}-${size}-${mode}`;
     const existingItem = userCart.find(item => item.cartItemId === cartItemId);
 
-    const mainImg = (product.images && product.images[0]) || product.img;
+    const imagesList = extractProductImages(product);
+    const mainImg = imagesList[0];
 
     if (existingItem) {
         existingItem.quantity += quantity;
