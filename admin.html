@@ -341,7 +341,7 @@
         currentColorsList.forEach((color, index) => {
             const chip = document.createElement("div");
             chip.className = "opt-chip color-opt";
-            chip.innerHTML = `<span>${color}</span> <span class="delete-color-x" title="حذف" onclick="event.stopPropagation(); removeColorOption(${index})">✕</span>`;
+            chip.innerHTML = `<span>${color}</span> <span class="delete-color-x" title="حذف" onclick="event.stopPropagation(); window.removeColorOption(${index})">✕</span>`;
             chip.onclick = () => chip.classList.toggle("selected");
             colorsWrap.appendChild(chip);
         });
@@ -491,6 +491,9 @@
         document.getElementById("new-price").value = "";
         document.getElementById("new-oldprice").value = "";
         document.getElementById("new-min-wholesale").value = "8";
+        document.getElementById("new-type").value = "";
+        document.getElementById("new-fabric").value = "";
+        document.getElementById("new-tag").value = "";
         document.getElementById("new-img-1").value = "";
         document.getElementById("new-img-2").value = "";
         document.getElementById("new-img-3").value = "";
