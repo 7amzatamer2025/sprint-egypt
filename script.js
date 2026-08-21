@@ -397,8 +397,6 @@ window.openQuickView = function(productId) {
 };
 
 // إنشاء وتحديث معرض الصور داخل نافذة المودال
-// إنشاء وتحديث معرض الصور داخل نافذة المودال
-// إنشاء وتحديث معرض الصور داخل نافذة المودال
 function renderModalCarousel() {
     const track = document.getElementById("modal-carousel-track");
     const dotsWrap = document.getElementById("modal-carousel-dots");
@@ -419,7 +417,7 @@ function renderModalCarousel() {
     updateCarouselPosition();
 }
 
-// ربط الدوال بـ window لتسجيلها عالمياً للموديول (حل مشكلة Uncaught ReferenceError)
+// ربط الدوال بـ window لتسجيلها عالمياً للموديول
 window.moveCarousel = function(direction) {
     if (!modalImages || modalImages.length <= 1) return;
     currentImageIndex += direction;
@@ -436,8 +434,10 @@ window.goToCarouselSlide = function(index) {
 function updateCarouselPosition() {
     const track = document.getElementById("modal-carousel-track");
     if (track) {
-        // التحريك بنسبة 100% لكل صورة
-        track.style.transform = `translateX(-${currentImageIndex * 100}%)`;
+        // التحريك وفق اتجاه اللغة (RTL/LTR) لضمان انزلاق الصور في الاتجاه الصحيح
+        const isRtl = document.documentElement.getAttribute("dir") === "rtl";
+        const sign = isRtl ? "" : "-";
+        track.style.transform = `translateX(${sign}${currentImageIndex * 100}%)`;
     }
 
     const dots = document.querySelectorAll("#modal-carousel-dots .carousel-dot");
