@@ -74,12 +74,27 @@
         }
         .cancel-edit-btn { background: var(--danger); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; display: none; }
 
+        .table-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .save-order-btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+
         .table-responsive { overflow-x: auto; }
         .admin-table { width: 100%; border-collapse: collapse; text-align: right; margin-top: 10px; }
         .admin-table th, .admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
         .admin-table th { color: var(--text-muted); background: rgba(15, 23, 42, 0.5); }
         .admin-table td img { width: 45px; height: 45px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); }
         
+        .drag-handle { cursor: grab; color: var(--text-muted); font-size: 1.1rem; padding: 0 8px; }
+        .drag-handle:active { cursor: grabbing; }
+        .admin-table tr.dragging { opacity: 0.4; background: rgba(0, 210, 255, 0.1); }
+        
+        .order-btns { display: flex; gap: 4px; }
+        .order-btn { background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 0.8rem; }
+        .order-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue); }
+
         .action-btns { display: flex; gap: 8px; }
         .action-edit-btn { background: rgba(243, 156, 18, 0.15); color: var(--warning); border: 1px solid rgba(243, 156, 18, 0.3); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
         .action-del-btn { background: rgba(255, 71, 87, 0.15); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.3); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
@@ -93,7 +108,7 @@
         <a href="index.html" target="_blank" class="back-site-btn"><i class="fa-solid fa-globe"></i> زيارة المتجر</a>
     </div>
 
-    <!-- قسم تعديل إعدادات الموقع الأساسية، العناوين، وصور الأقسام، وروابط السوشيال -->
+    <!-- قسم تعديل إعدادات الموقع الأساسية -->
     <div class="admin-card">
         <h3><i class="fa-solid fa-sliders"></i> تعديل العناوين، البانر، صور الأقسام، وروابط التواصل الاجتماعي</h3>
         <div class="form-grid" style="margin-top: 20px;">
@@ -149,7 +164,7 @@
         <button onclick="saveSiteSettings()" class="submit-btn" style="margin-top: 20px;"><i class="fa-solid fa-floppy-disk"></i> حفظ الإعدادات وروابط التواصل</button>
     </div>
 
-    <!-- قسم إضافة وتعديل المنتجات المحدث (أقسام متعددة + صور متعددة) -->
+    <!-- قسم إضافة وتعديل المنتجات -->
     <div class="admin-card">
         <h3 id="form-section-title"><i class="fa-solid fa-circle-plus"></i> إضافة منتج جديد</h3>
         <input type="hidden" id="editing-product-id" value="">
@@ -172,7 +187,6 @@
                 <input type="number" id="new-min-wholesale" class="admin-input" placeholder="8" value="8">
             </div>
             
-            <!-- اختيار كذا قسم (Multiple Categories) -->
             <div class="form-group">
                 <label>الأقسام (يمكنك تحديد أكثر من قسم باضغط على Ctrl أو Cmd):</label>
                 <select id="new-cat" class="admin-input" multiple onchange="updateAdminSizesOption()">
@@ -197,7 +211,6 @@
             </div>
         </div>
 
-        <!-- إضافة روابط صور متعددة للمنتج -->
         <h4 style="margin-top: 20px; font-size: 0.95rem; color: var(--accent-cyan);"><i class="fa-solid fa-images"></i> صور المنتج (يمكنك وضع حتى 3 صور):</h4>
         <div class="form-grid" style="margin-top: 10px;">
             <div class="form-group">
@@ -214,7 +227,6 @@
             </div>
         </div>
 
-        <!-- الألوان -->
         <div class="options-section">
             <label><i class="fa-solid fa-palette"></i> الألوان المتاحة (اضغط لاختيارها، أو اضغط ✕ لحذف لون):</label>
             <div id="admin-colors-container" class="chips-container"></div>
@@ -224,7 +236,6 @@
             </div>
         </div>
 
-        <!-- المقاسات -->
         <div class="options-section">
             <label><i class="fa-solid fa-ruler-combined"></i> المقاسات المتاحة للمنتج:</label>
             <div id="admin-sizes-container" class="chips-container"></div>
@@ -236,24 +247,28 @@
         </div>
     </div>
 
-    <!-- جدول المنتجات الحالية -->
+    <!-- جدول المنتجات الحالية مع الترتيب -->
     <div class="admin-card">
-        <h3><i class="fa-solid fa-boxes-stacked"></i> قائمة المنتجات الحالية</h3>
+        <div class="table-header-flex">
+            <h3><i class="fa-solid fa-boxes-stacked"></i> قائمة المنتجات الحالية (اسحب الصف للترتيب)</h3>
+            <button onclick="saveProductOrder()" class="save-order-btn"><i class="fa-solid fa-arrows-rotate"></i> حفظ الترتيب الجديد</button>
+        </div>
         <div class="table-responsive">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th style="width: 40px;"></th>
                         <th>الصورة</th>
                         <th>اسم المنتج</th>
                         <th>سعر القطاعي</th>
                         <th>سعر الجملة</th>
-                        <th>أقل كمية جملة</th>
                         <th>الأقسام</th>
+                        <th style="width: 80px;">الترتيب</th>
                         <th>التحكم</th>
                     </tr>
                 </thead>
                 <tbody id="admin-products-list">
-                    <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">جاري التحميل...</td></tr>
+                    <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">جاري التحميل...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -330,7 +345,7 @@
 
         siteSettings = { title, desc, bannerImg, facebookLink, instagramLink, tiktokLink, catImg1, catImg2, catImg4, catImg3 };
         set(ref(db, 'settings'), siteSettings).then(() => {
-            alert("تم حفظ إعدادات الموقع وروابط التواصل الاجتماعي بنجاح! ✨");
+            alert("تم حفظ إعدادات الموقع بنجاح! ✨");
         });
     }
 
@@ -394,11 +409,11 @@
         tbody.innerHTML = "";
 
         if (currentProducts.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted); padding: 30px;">لا توجد منتجات مسجلة حالياً ✨</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted); padding: 30px;">لا توجد منتجات مسجلة حالياً ✨</td></tr>`;
             return;
         }
 
-        currentProducts.forEach((product) => {
+        currentProducts.forEach((product, index) => {
             let catNames = [];
             let cats = product.categories || (product.category ? [product.category] : []);
             cats.forEach(c => {
@@ -411,13 +426,23 @@
             const mainImg = (product.images && product.images[0]) || product.img || '';
 
             const tr = document.createElement("tr");
+            tr.draggable = true;
+            tr.dataset.index = index;
+            tr.dataset.id = product.id;
+
             tr.innerHTML = `
+                <td><span class="drag-handle"><i class="fa-solid fa-grip-vertical"></i></span></td>
                 <td><img src="${mainImg}" alt="img" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=500'"></td>
                 <td style="font-weight: 600;">${product.title}</td>
                 <td style="color: var(--text-muted);">${product.oldPrice || product.price || 0} ج.م</td>
                 <td style="color: var(--accent-cyan); font-weight: 700;">${product.price} ج.م</td>
-                <td style="font-weight: 700;">${product.minWholesale || 8} قطعة</td>
                 <td>${catNames.join('، ') || 'غير محدد'}</td>
+                <td>
+                    <div class="order-btns">
+                        <button class="order-btn" onclick="window.moveProduct(${index}, -1)" title="تحريك لأعلى">▲</button>
+                        <button class="order-btn" onclick="window.moveProduct(${index}, 1)" title="تحريك لأسفل">▼</button>
+                    </div>
+                </td>
                 <td>
                     <div class="action-btns">
                         <button class="action-edit-btn" onclick="window.startEditProduct(${product.id})"><i class="fa-solid fa-pen"></i> تعديل</button>
@@ -425,8 +450,65 @@
                     </div>
                 </td>
             `;
+
+            // إضافة أحداث السحب والإفلات (Drag and Drop)
+            tr.addEventListener('dragstart', handleDragStart);
+            tr.addEventListener('dragover', handleDragOver);
+            tr.addEventListener('drop', handleDrop);
+            tr.addEventListener('dragend', handleDragEnd);
+
             tbody.appendChild(tr);
         });
+    }
+
+    // آليات السحب والإفلات
+    let dragSrcEl = null;
+
+    function handleDragStart(e) {
+        dragSrcEl = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+        if (e.preventDefault) e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        return false;
+    }
+
+    function handleDrop(e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (dragSrcEl !== this) {
+            const fromIndex = Number(dragSrcEl.dataset.index);
+            const toIndex = Number(this.dataset.index);
+            
+            const movedItem = currentProducts.splice(fromIndex, 1)[0];
+            currentProducts.splice(toIndex, 0, movedItem);
+
+            renderAdminTable();
+        }
+        return false;
+    }
+
+    function handleDragEnd() {
+        this.classList.remove('dragging');
+    }
+
+    // تحريك المنتج لأعلى ولأسفل بالأزرار
+    window.moveProduct = function(index, direction) {
+        const newIndex = index + direction;
+        if (newIndex < 0 || newIndex >= currentProducts.length) return;
+        
+        const temp = currentProducts[index];
+        currentProducts[index] = currentProducts[newIndex];
+        currentProducts[newIndex] = temp;
+
+        renderAdminTable();
+    }
+
+    // حفظ الترتيب الجديد في الفايربيس
+    window.saveProductOrder = function() {
+        saveToFirebase("تم حفظ الترتيب الجديد بنجاح! 🚀");
     }
 
     window.startEditProduct = function(productId) {
@@ -439,7 +521,6 @@
         document.getElementById("new-oldprice").value = product.oldPrice || "";
         document.getElementById("new-min-wholesale").value = product.minWholesale || 8;
         
-        // ضبط تحديد الأقسام المتعددة
         const select = document.getElementById("new-cat");
         let activeCats = product.categories || (product.category ? [String(product.category)] : ["2"]);
         Array.from(select.options).forEach(opt => {
@@ -450,7 +531,6 @@
         document.getElementById("new-fabric").value = product.fabric || "";
         document.getElementById("new-tag").value = product.tag || "";
 
-        // ضبط صور المنتج الثلاث
         let imgs = product.images || [product.img, product.img2, product.img3].filter(Boolean);
         document.getElementById("new-img-1").value = imgs[0] || product.img || "";
         document.getElementById("new-img-2").value = imgs[1] || product.img2 || "";
@@ -507,7 +587,6 @@
         const oldPrice = Number(document.getElementById("new-oldprice").value);
         const minWholesale = Number(document.getElementById("new-min-wholesale").value) || 8;
         
-        // جلب الأقسام المحددة
         const catSelect = document.getElementById("new-cat");
         const selectedCategories = Array.from(catSelect.selectedOptions).map(opt => opt.value);
 
@@ -515,7 +594,6 @@
         const fabric = document.getElementById("new-fabric").value.trim() || "خامة عالية الجودة";
         const tag = document.getElementById("new-tag").value.trim();
 
-        // جلب روابط الصور الثلاث
         const img1 = document.getElementById("new-img-1").value.trim();
         const img2 = document.getElementById("new-img-2").value.trim();
         const img3 = document.getElementById("new-img-3").value.trim();
@@ -579,7 +657,7 @@
                 colors: selectedColors.length > 0 ? selectedColors : ["أسود", "أبيض"],
                 sizes: selectedSizes.length > 0 ? selectedSizes : ["M", "L", "XL"]
             };
-            currentProducts.push(newProd);
+            currentProducts.unshift(newProd); // إضافة المنتج الجديد في الأول
             saveToFirebase("تم نشر المنتج بنجاح! 🚀");
             cancelEditMode();
         }
