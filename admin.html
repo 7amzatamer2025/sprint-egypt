@@ -186,6 +186,14 @@
                 <label>أقل كمية لطلب الجملة</label>
                 <input type="number" id="new-min-wholesale" class="admin-input" placeholder="8" value="8">
             </div>
+            <div class="form-group">
+                <label>نوع البيع المتاح للمنتج</label>
+                <select id="new-sale-mode" class="admin-input">
+                    <option value="both" selected>قطاعي + جملة (الاتنين)</option>
+                    <option value="retail">قطاعي فقط</option>
+                    <option value="wholesale">جملة فقط</option>
+                </select>
+            </div>
             
             <div class="form-group">
                 <label>الأقسام (يمكنك تحديد أكثر من قسم باضغط على Ctrl أو Cmd):</label>
@@ -262,13 +270,14 @@
                         <th>اسم المنتج</th>
                         <th>سعر القطاعي</th>
                         <th>سعر الجملة</th>
+                        <th>نوع البيع</th>
                         <th>الأقسام</th>
                         <th style="width: 80px;">الترتيب</th>
                         <th>التحكم</th>
                     </tr>
                 </thead>
                 <tbody id="admin-products-list">
-                    <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">جاري التحميل...</td></tr>
+                    <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">جاري التحميل...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -403,13 +412,19 @@
         });
     }
 
+    function saleModeBadge(mode) {
+        if (mode === "retail") return `<span style="color: var(--warning); font-weight: 700;">قطاعي فقط</span>`;
+        if (mode === "wholesale") return `<span style="color: var(--accent-cyan); font-weight: 700;">جملة فقط</span>`;
+        return `<span style="color: var(--success); font-weight: 700;">قطاعي + جملة</span>`;
+    }
+
     function renderAdminTable() {
         const tbody = document.getElementById("admin-products-list");
         if(!tbody) return;
         tbody.innerHTML = "";
 
         if (currentProducts.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted); padding: 30px;">لا توجد منتجات مسجلة حالياً ✨</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--text-muted); padding: 30px;">لا توجد منتجات مسجلة حالياً ✨</td></tr>`;
             return;
         }
 
@@ -436,6 +451,7 @@
                 <td style="font-weight: 600;">${product.title}</td>
                 <td style="color: var(--text-muted);">${product.oldPrice || product.price || 0} ج.م</td>
                 <td style="color: var(--accent-cyan); font-weight: 700;">${product.price} ج.م</td>
+                <td>${saleModeBadge(product.saleMode)}</td>
                 <td>${catNames.join('، ') || 'غير محدد'}</td>
                 <td>
                     <div class="order-btns">
@@ -520,6 +536,7 @@
         document.getElementById("new-price").value = product.price || "";
         document.getElementById("new-oldprice").value = product.oldPrice || "";
         document.getElementById("new-min-wholesale").value = product.minWholesale || 8;
+        document.getElementById("new-sale-mode").value = product.saleMode || "both";
         
         const select = document.getElementById("new-cat");
         let activeCats = product.categories || (product.category ? [String(product.category)] : ["2"]);
@@ -571,6 +588,7 @@
         document.getElementById("new-price").value = "";
         document.getElementById("new-oldprice").value = "";
         document.getElementById("new-min-wholesale").value = "8";
+        document.getElementById("new-sale-mode").value = "both";
         document.getElementById("new-type").value = "";
         document.getElementById("new-fabric").value = "";
         document.getElementById("new-tag").value = "";
@@ -586,6 +604,7 @@
         const price = Number(document.getElementById("new-price").value);
         const oldPrice = Number(document.getElementById("new-oldprice").value);
         const minWholesale = Number(document.getElementById("new-min-wholesale").value) || 8;
+        const saleMode = document.getElementById("new-sale-mode").value || "both";
         
         const catSelect = document.getElementById("new-cat");
         const selectedCategories = Array.from(catSelect.selectedOptions).map(opt => opt.value);
@@ -626,6 +645,7 @@
                         title, price,
                         oldPrice: oldPrice || price,
                         minWholesale,
+                        saleMode,
                         img: images[0],
                         img2: images[1] || "",
                         img3: images[2] || "",
@@ -649,6 +669,7 @@
                 title, price,
                 oldPrice: oldPrice || price,
                 minWholesale,
+                saleMode,
                 img: images[0],
                 img2: images[1] || "",
                 img3: images[2] || "",
