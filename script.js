@@ -237,6 +237,11 @@ function extractProductImages(product) {
     return imagesList;
 }
 
+// نوع البيع المتاح للمنتج: both | retail | wholesale (المنتجات القديمة بدون الحقل = الاتنين)
+function getSaleMode(product) {
+    return (product && (product.saleMode === "retail" || product.saleMode === "wholesale")) ? product.saleMode : "both";
+}
+
 // عرض الكتالوج مع التوافق مع الصور المتعددة والأقسام المتعددة
 function renderCatalog(filter) {
     currentActiveFilter = filter;
@@ -266,6 +271,13 @@ function renderCatalog(filter) {
         
         const retailPrice = product.oldPrice || product.price || 0;
         const wholesalePrice = product.price || 0;
+        const saleMode = getSaleMode(product);
+
+        const retailPriceHtml = saleMode !== "wholesale"
+            ? `<span class="p-price">${retailPrice} ${currentLang === 'ar' ? 'ج.م (قطاعي)' : 'EGP'}</span>` : "";
+        const wholesalePriceHtml = saleMode === "both"
+            ? `<span class="p-old-price" style="text-decoration: none; font-size: 0.85rem; color: var(--primary-accent); margin-right: 6px;">${wholesalePrice} ج.م (جملة)</span>`
+            : (saleMode === "wholesale" ? `<span class="p-price">${wholesalePrice} ج.م (جملة)</span>` : "");
 
         const imagesList = extractProductImages(product);
 
@@ -294,8 +306,8 @@ function renderCatalog(filter) {
                 <span class="p-cat">${product.type || 'ملابس'}</span>
                 <h3 class="p-title">${product.title || 'منتج بدون اسم'}</h3>
                 <div class="p-price-row">
-                    <span class="p-price">${retailPrice} ${currentLang === 'ar' ? 'ج.م (قطاعي)' : 'EGP'}</span>
-                    <span class="p-old-price" style="text-decoration: none; font-size: 0.85rem; color: var(--primary-accent); margin-right: 6px;">${wholesalePrice} ج.م (جملة)</span>
+                    ${retailPriceHtml}
+                    ${wholesalePriceHtml}
                 </div>
             </div>
         `;
@@ -337,7 +349,15 @@ window.openQuickView = function(productId) {
     currentImageIndex = 0;
     renderModalCarousel();
 
-    window.setPurchaseMode('retail');
+    // إظهار أزرار (قطاعي / جملة) حسب المتاح للمنتج
+    const saleMode = getSaleMode(product);
+    const toggleBox = document.querySelector(".purchase-type-toggle");
+    const btnRetailEl = document.getElementById("mode-retail-btn");
+    const btnWholesaleEl = document.getElementById("mode-wholesale-btn");
+    if (toggleBox) toggleBox.style.display = (saleMode === "both") ? "" : "none";
+    if (btnRetailEl) btnRetailEl.style.display = (saleMode === "wholesale") ? "none" : "";
+    if (btnWholesaleEl) btnWholesaleEl.style.display = (saleMode === "retail") ? "none" : "";
+    window.setPurchaseMode(saleMode === "wholesale" ? "wholesale" : "retail");
 
     // تجهيز خيارات الألوان
     const colorsWrap = document.getElementById("m-colors-options");
@@ -446,6 +466,10 @@ function updateCarouselPosition() {
 }
 
 window.setPurchaseMode = function(mode) {
+    // حماية: لو النوع المطلوب مش متاح للمنتج نرجع للمتاح
+    const allowedMode = getSaleMode(currentActiveProduct);
+    if (allowedMode === "retail") mode = "retail";
+    if (allowedMode === "wholesale") mode = "wholesale";
     currentPurchaseMode = mode;
     const btnRetail = document.getElementById("mode-retail-btn");
     const btnWholesale = document.getElementById("mode-wholesale-btn");
